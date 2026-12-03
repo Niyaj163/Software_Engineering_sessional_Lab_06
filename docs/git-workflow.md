@@ -95,3 +95,12 @@ For completing lab assessment marks related to Git operations:
 3. Commit initial build: `git commit -m "chore: initial commit of FixTrack campus maintenance MVP"`
 4. Push to GitHub: `git push -u origin main`
 5. Create a demonstration branch, make a small change, push it, and open a PR on GitHub to demonstrate branch management to your lab instructor!
+
+---
+
+## 5. Documented Merge Conflict & Resolution
+
+- **Conflicting Branches:** `docs/update-test-metrics` vs. `main` (after merging `feature/selenium-e2e-tests` via PR #1).
+- **Conflicting File:** `README.md` (lines 143–152, `### Actual Test Results:`).
+- **Cause:** Both branches modified the same test summary lines concurrently—`feature/selenium-e2e-tests` updated the count from `32` to `34` tests (adding Selenium E2E), while `docs/update-test-metrics` added the Pytest and `docs/testing-report.md` reference.
+- **Resolution:** Merged `main` into `docs/update-test-metrics`, manually combined both changes in `README.md` to preserve the `34 tests collected & passing` metric, Selenium E2E coverage note, and `docs/testing-report.md` reference, then staged (`git add README.md`) and committed the merge resolution.

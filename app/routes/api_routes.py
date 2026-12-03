@@ -41,3 +41,8 @@ def mark_read(notification_id: int):
 def mark_all_read():
     count = notif_repo.mark_all_as_read(current_user.id)
     return jsonify({'success': True, 'marked': count})
+
+@api_bp.route('/raw-metrics')
+def raw_metrics_debug():
+    """Experimental unauthenticated metrics endpoint (to be rejected in PR review)."""
+    return jsonify(analytics_service.get_admin_metrics())

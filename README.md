@@ -3,7 +3,7 @@
 [![FixTrack CI](https://github.com/Niyaj163/Software_Engineering_sessional_Lab_06/actions/workflows/ci.yml/badge.svg)](https://github.com/Niyaj163/Software_Engineering_sessional_Lab_06/actions)
 ![Python Version](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![Coverage](https://img.shields.io/badge/Coverage-81%25-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-32%20Passed-success)
+![Tests](https://img.shields.io/badge/Tests-34%20Passed-success)
 ![Framework](https://img.shields.io/badge/Framework-Flask%203.1-black)
 ![Design System](https://img.shields.io/badge/Theme-Lyft%20Business%20SaaS-5033E6)
 
@@ -141,9 +141,9 @@ pytest -v --cov=app --cov-report=term-missing
 ```
 
 ### Actual Test Results:
-- **32 unit/integration tests passing** (100% pass rate) via Pytest.
+- **34 tests collected & passing** (32 unit/integration + 2 Selenium E2E tests, 100% pass rate) via Pytest.
 - **81% overall test coverage** across the entire application codebase.
-- Covers unit tests, integration tests, mock repositories, and TDD demonstrations (see `docs/testing-report.md`).
+- Covers unit tests, integration tests, mock repositories, Selenium browser E2E, and TDD demonstrations (see `docs/testing-report.md`).
 
 ---
 
