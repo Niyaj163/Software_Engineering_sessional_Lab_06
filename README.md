@@ -141,9 +141,9 @@ pytest -v --cov=app --cov-report=term-missing
 ```
 
 ### Actual Test Results:
-- **32 tests collected & passing** (100% pass rate).
+- **32 unit/integration tests passing** (100% pass rate) via Pytest.
 - **81% overall test coverage** across the entire application codebase.
-- Covers unit tests, integration tests, mock repositories, and TDD demonstrations.
+- Covers unit tests, integration tests, mock repositories, and TDD demonstrations (see `docs/testing-report.md`).
 
 ---
 
