@@ -141,9 +141,9 @@ pytest -v --cov=app --cov-report=term-missing
 ```
 
 ### Actual Test Results:
-- **34 tests collected & passing** (32 unit/integration + 2 Selenium E2E tests, 100% pass rate).
+- **34 tests collected & passing** (32 unit/integration + 2 Selenium E2E tests, 100% pass rate) via Pytest.
 - **81% overall test coverage** across the entire application codebase.
-- Covers unit tests, integration tests, mock repositories, Selenium browser E2E, and TDD demonstrations.
+- Covers unit tests, integration tests, mock repositories, Selenium browser E2E, and TDD demonstrations (see `docs/testing-report.md`).
 
 ---
 
