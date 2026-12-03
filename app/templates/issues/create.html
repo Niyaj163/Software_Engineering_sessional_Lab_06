@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Report Maintenance Issue – FixTrack{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border p-4 p-md-5 shadow-sm" style="border-radius: 24px;">
+                <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
+                    <div class="stat-icon primary">
+                        <i class="bi bi-plus-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-navy mb-0">Report Campus Issue</h3>
+                        <p class="text-muted mb-0 small">Submit facility breakdowns, equipment malfunctions, or hazards</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('issue.create') }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Issue Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="Brief summary, e.g. Air Conditioner not cooling in Lab 301" required>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="" disabled selected>-- Select Category --</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="priority" class="form-label">Urgency / Priority <span class="text-danger">*</span></label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                {% for p in priorities %}
+                                    <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="building" class="form-label">Campus Building <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="building" name="building" placeholder="e.g. Academic Building 2 / Central Library" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="location_details" class="form-label">Location / Room Details <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="location_details" name="location_details" placeholder="e.g. Room 402, 3rd Floor East Wing" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Detailed Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe the problem, when it was noticed, specific hazards or equipment model..." required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="image" class="form-label">Photo Attachment (Optional)</label>
+                        <input class="form-control" type="file" id="image" name="image" accept="image/*">
+                        <div class="form-text small">Upload an image showing the malfunction (PNG, JPG, JPEG up to 16MB).</div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5">Submit Maintenance Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

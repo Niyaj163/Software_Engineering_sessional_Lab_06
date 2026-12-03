@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}My Campus Issues – FixTrack{% endblock %}
+
+{% block content %}
+<!-- Student / Teacher Welcome Banner -->
+<div class="card-tinted p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-bold text-uppercase mb-2 small shadow-sm">
+                Student & Faculty Portal
+            </span>
+            <h2 class="fw-bold text-navy mb-2">Hello, {{ current_user.name }}!</h2>
+            <p class="text-muted mb-0">
+                Track status updates on your campus maintenance reports, request repairs, and provide feedback on completed jobs.
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('issue.create') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Report New Issue
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Personal Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Total Submitted</div>
+            <div class="stat-number text-navy">{{ total_reported }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-journal-check text-primary"></i> All time reports</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label text-warning">Under Active Repair</div>
+            <div class="stat-number text-warning">{{ in_progress_count }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-wrench text-warning"></i> Assigned or In Progress</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label text-success">Resolved & Solved</div>
+            <div class="stat-number text-success">{{ resolved_count }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-patch-check-fill text-success"></i> Fixed facilities</div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Feedback Notification Callout -->
+{% if pending_feedback %}
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm p-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-star-fill fs-2 text-warning"></i>
+            <div class="flex-grow-1">
+                <h5 class="fw-bold mb-1 text-dark">Action Needed: Rate Recent Facility Repairs</h5>
+                <p class="mb-0 text-muted">
+                    You have {{ pending_feedback|length }} resolved issue(s) awaiting your evaluation. Please rate the technician's service to help improve campus upkeep!
+                </p>
+            </div>
+            <a href="{{ url_for('issue.detail', issue_id=pending_feedback[0].id) }}" class="btn btn-warning rounded-pill px-4 text-dark fw-bold">
+                Rate Now &bull; {{ pending_feedback[0].tracking_id }}
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Reported Issues Table -->
+<div class="card shadow-sm border mb-4">
+    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+        <h5 class="fw-bold text-navy mb-0">My Reported Issues</h5>
+        <span class="badge bg-light text-dark border">{{ issues|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Issue Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned Staff</th>
+                    <th>Submitted On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if issues %}
+                    {% for issue in issues %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('issue.detail', issue_id=issue.id) }}" class="fw-bold text-primary text-decoration-none">
+                                    {{ issue.tracking_id }}
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ issue.title }}</div>
+                                <div class="small text-muted text-truncate" style="max-width: 250px;">{{ issue.description }}</div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ issue.category }}</span></td>
+                            <td>
+                                <div class="small fw-semibold">{{ issue.building }}</div>
+                                <div class="small text-muted">{{ issue.location_details }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-priority-{{ issue.priority }} rounded-pill">{{ issue.priority }}</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-status badge-{{ issue.status.replace(' ', '-') }}">
+                                    {{ issue.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if issue.assigned_staff %}
+                                    <span class="small fw-semibold text-navy"><i class="bi bi-person-badge text-primary me-1"></i>{{ issue.assigned_staff.name }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill">Pending Assignment</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ issue.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('issue.detail', issue_id=issue.id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    Track Progress <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
+                            <h5 class="fw-bold text-navy">No issues reported yet</h5>
+                            <p class="text-muted small">Spot something broken in class or lab? Report it to campus maintenance.</p>
+                            <a href="{{ url_for('issue.create') }}" class="btn btn-primary btn-sm rounded-pill px-4 mt-2">
+                                Report Your First Issue
+                            </a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

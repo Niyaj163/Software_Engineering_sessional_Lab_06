@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard – FixTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+        <h2 class="fw-bold text-navy mb-1">Campus Operations Dashboard</h2>
+        <p class="text-muted mb-0">System-wide maintenance analytics, task allocation, and facility status monitoring.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.issues_list') }}" class="btn btn-secondary">
+            <i class="bi bi-funnel me-1"></i> Filter & Manage Issues
+        </a>
+        <a href="{{ url_for('issue.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Log New Issue
+        </a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label">Total Issues</div>
+            <div class="stat-number">{{ metrics.total_issues }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-file-earmark-text text-primary"></i> All logged</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label text-danger">Pending / Open</div>
+            <div class="stat-number text-danger">{{ metrics.pending_issues }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-exclamation-circle text-danger"></i> Needs action</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label text-info">Assigned</div>
+            <div class="stat-number text-info">{{ metrics.assigned_issues }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-person-check text-info"></i> Technician queued</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label text-warning">In Progress</div>
+            <div class="stat-number text-warning">{{ metrics.in_progress_issues }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-hourglass-split text-warning"></i> Being repaired</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label text-success">Resolved</div>
+            <div class="stat-number text-success">{{ metrics.resolved_issues }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-check2-circle text-success"></i> Solved / Closed</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <div class="stat-label">Staff Force</div>
+            <div class="stat-number text-navy">{{ metrics.staff_count }}</div>
+            <div class="small text-muted mt-2"><i class="bi bi-star-fill text-warning"></i> Rating: {{ metrics.avg_rating }}/5</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Visualizations Section -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card p-4 h-100 shadow-sm border">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">Issues by Category</h5>
+                <span class="badge bg-light text-muted border">Live</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4 h-100 shadow-sm border">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">Issues by Priority</h5>
+                <span class="badge bg-light text-muted border">Severity</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4 h-100 shadow-sm border">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">Monthly Incident Trend</h5>
+                <span class="badge bg-light text-muted border">Timeline</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Issues Section with Quick Assignment Modal Trigger -->
+<div class="card shadow-sm border mb-4">
+    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+        <h5 class="fw-bold text-navy mb-0">Recent Facility Reports</h5>
+        <a href="{{ url_for('admin.issues_list') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            View All Reports <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Issue Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned Staff</th>
+                    <th>Reported</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if recent_issues %}
+                    {% for issue in recent_issues %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('issue.detail', issue_id=issue.id) }}" class="fw-bold text-primary text-decoration-none">
+                                    {{ issue.tracking_id }}
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ issue.title }}</div>
+                                <div class="small text-muted">By {{ issue.reporter.name }}</div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ issue.category }}</span></td>
+                            <td>
+                                <div class="small fw-semibold">{{ issue.building }}</div>
+                                <div class="small text-muted">{{ issue.location_details }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-priority-{{ issue.priority }} rounded-pill">{{ issue.priority }}</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-status badge-{{ issue.status.replace(' ', '-') }}">
+                                    <span class="spinner-grow spinner-grow-sm me-1 {% if issue.status != 'In Progress' %}d-none{% endif %}" role="status"></span>
+                                    {{ issue.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if issue.assigned_staff %}
+                                    <span class="small fw-semibold text-navy"><i class="bi bi-person-badge text-primary me-1"></i>{{ issue.assigned_staff.name }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ issue.created_at.strftime('%b %d, %H:%M') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('issue.detail', issue_id=issue.id) }}" class="btn btn-outline-secondary" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#assignModal{{ issue.id }}" title="Assign Staff">
+                                        <i class="bi bi-person-plus"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Assign Modal -->
+                                <div class="modal fade" id="assignModal{{ issue.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content" style="border-radius: 20px;">
+                                            <div class="modal-header border-bottom">
+                                                <h5 class="modal-title fw-bold text-navy">Assign Staff &bull; {{ issue.tracking_id }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form method="POST" action="{{ url_for('admin.assign_staff', issue_id=issue.id) }}">
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Select Maintenance Technician</label>
+                                                        <select class="form-select" name="staff_id" required>
+                                                            <option value="" disabled selected>-- Select Staff --</option>
+                                                            {% for staff in staff_members %}
+                                                                <option value="{{ staff.id }}" {% if issue.assigned_staff and issue.assigned_staff.id == staff.id %}selected{% endif %}>
+                                                                    {{ staff.name }} ({{ staff.department or 'General' }})
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Assignment Notes (Optional)</label>
+                                                        <textarea class="form-control" name="notes" rows="3" placeholder="Provide specific instructions or priority notice..."></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary">Assign Technician</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">No issues logged yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

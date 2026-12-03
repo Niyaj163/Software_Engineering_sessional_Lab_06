@@ -1,0 +1,224 @@
+@startuml FixTrack_Class_Diagram
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam roundcorner 10
+skinparam shadowing true
+skinparam defaultFontName "Segoe UI"
+
+package "Domain Models (SQLAlchemy Entities)" {
+    class User {
+        +Integer id
+        +String name
+        +String email
+        +String password_hash
+        +String role
+        +String department
+        +String phone
+        +DateTime created_at
+        +set_password(password: String): void
+        +check_password(password: String): Boolean
+        +is_admin(): Boolean
+        +is_staff(): Boolean
+        +is_student_teacher(): Boolean
+        +to_dict(): Dict
+    }
+
+    class Issue {
+        +Integer id
+        +String tracking_id
+        +String title
+        +String description
+        +String category
+        +String building
+        +String location_details
+        +String priority
+        +String status
+        +String image_path
+        +Integer reporter_id
+        +DateTime created_at
+        +DateTime updated_at
+        +current_assignment: IssueAssignment
+        +assigned_staff: User
+        +to_dict(): Dict
+    }
+
+    class IssueAssignment {
+        +Integer id
+        +Integer issue_id
+        +Integer staff_id
+        +Integer assigned_by_id
+        +DateTime assigned_at
+        +String status
+        +String notes
+    }
+
+    class IssueHistory {
+        +Integer id
+        +Integer issue_id
+        +Integer changed_by_id
+        +String old_status
+        +String new_status
+        +String action_type
+        +String notes
+        +DateTime created_at
+    }
+
+    class Notification {
+        +Integer id
+        +Integer user_id
+        +Integer issue_id
+        +String title
+        +String message
+        +String type
+        +Boolean is_read
+        +DateTime created_at
+        +to_dict(): Dict
+    }
+
+    class Feedback {
+        +Integer id
+        +Integer issue_id
+        +Integer user_id
+        +Integer rating
+        +String comments
+        +DateTime created_at
+        +to_dict(): Dict
+    }
+}
+
+' Entity Relationships
+User "1" -- "0..*" Issue : reports >
+User "1" -- "0..*" IssueAssignment : assigned_to >
+User "1" -- "0..*" Notification : receives >
+User "1" -- "0..*" Feedback : authors >
+Issue "1" *-- "0..*" IssueAssignment : tracks >
+Issue "1" *-- "0..*" IssueHistory : audits >
+Issue "1" -- "0..1" Feedback : receives >
+Issue "1" -- "0..*" Notification : refers_to >
+
+package "Design Patterns" {
+    package "Factory Pattern (Creational)" {
+        class UserFactory {
+            +{static} create_user(role, name, email, password, department, phone): User
+            +{static} create_admin(name, email, password, department, phone): User
+            +{static} create_staff(name, email, password, department, phone): User
+            +{static} create_student_teacher(name, email, password, department, phone): User
+        }
+    }
+
+    package "Observer Pattern (Behavioral)" {
+        interface IssueObserver <<interface>> {
+            +update(event_type: String, issue: Issue, context: Dict): void
+        }
+
+        class NotificationObserver implements IssueObserver {
+            +update(event_type: String, issue: Issue, context: Dict): void
+        }
+
+        class AuditLogObserver implements IssueObserver {
+            +update(event_type: String, issue: Issue, context: Dict): void
+        }
+
+        class IssueSubject {
+            -List<IssueObserver> _observers
+            +attach(observer: IssueObserver): void
+            +detach(observer: IssueObserver): void
+            +notify(event_type: String, issue: Issue, **context): void
+        }
+    }
+
+    package "Repository Pattern (Structural)" {
+        class BaseRepository<T> {
+            +get_by_id(id: Integer): T
+            +get_all(): List<T>
+            +add(entity: T): T
+            +update(entity: T): T
+            +delete(entity: T): Boolean
+            +commit(): void
+            +rollback(): void
+        }
+
+        class UserRepository extends BaseRepository {
+            +get_by_email(email: String): User
+            +get_all_by_role(role: String): List<User>
+            +get_all_staff(): List<User>
+            +count_by_role(role: String): Integer
+            +count_total(): Integer
+        }
+
+        class IssueRepository extends BaseRepository {
+            +get_by_tracking_id(tracking_id: String): Issue
+            +generate_tracking_id(): String
+            +create_issue(title, description, category, building, location, priority, reporter_id, image_path): Issue
+            +filter_issues(category, priority, status, search, date_from, date_to): List<Issue>
+            +get_recent_issues(limit: Integer): List<Issue>
+            +count_by_status(): Dict
+            +count_by_category(): Dict
+            +count_by_priority(): Dict
+            +get_monthly_trends(): Dict
+        }
+
+        class FeedbackRepository extends BaseRepository {
+            +get_by_issue_id(issue_id: Integer): Feedback
+            +get_average_rating(): Float
+            +get_ratings_breakdown(): Dict
+        }
+
+        class NotificationRepository extends BaseRepository {
+            +get_for_user(user_id: Integer, limit: Integer): List<Notification>
+            +get_unread_count(user_id: Integer): Integer
+            +mark_all_as_read(user_id: Integer): Integer
+            +mark_as_read(notification_id: Integer, user_id: Integer): Boolean
+        }
+    }
+}
+
+package "Service Layer (Business Logic)" {
+    class AuthService {
+        -UserRepository user_repo
+        +register_user(name, email, password, role, department, phone): (User, String)
+        +authenticate_user(email, password): (User, String)
+        +update_profile(user, name, department, phone, new_password): (Boolean, String)
+    }
+
+    class IssueService {
+        -IssueRepository issue_repo
+        -UserRepository user_repo
+        +create_issue(reporter, title, description, category, building, location, priority, image_path): (Issue, String)
+        +assign_staff(issue_id, staff_id, assigned_by, notes): (Boolean, String)
+        +update_status(issue_id, new_status, actor, notes): (Boolean, String)
+        +update_priority(issue_id, new_priority, actor): (Boolean, String)
+        +delete_issue(issue_id, actor): (Boolean, String)
+    }
+
+    class FeedbackService {
+        -FeedbackRepository feedback_repo
+        -IssueRepository issue_repo
+        +submit_feedback(issue_id, user, rating, comments): (Feedback, String)
+    }
+
+    class AnalyticsService {
+        -IssueRepository issue_repo
+        -UserRepository user_repo
+        -FeedbackRepository feedback_repo
+        +get_admin_metrics(): Dict
+    }
+}
+
+' Pattern & Service Dependencies
+UserFactory ..> User : constructs >
+AuthService --> UserRepository : queries >
+AuthService ..> UserFactory : delegates creation >
+IssueService --> IssueRepository : manages >
+IssueService --> UserRepository : verifies staff >
+IssueService --> IssueSubject : dispatches events >
+IssueSubject o-- IssueObserver : maintains >
+NotificationObserver ..> Notification : persists >
+AuditLogObserver ..> IssueHistory : persists >
+FeedbackService --> FeedbackRepository : manages >
+FeedbackService --> IssueRepository : validates issue >
+AnalyticsService --> IssueRepository : aggregates >
+AnalyticsService --> UserRepository : aggregates >
+AnalyticsService --> FeedbackRepository : aggregates >
+
+@enduml

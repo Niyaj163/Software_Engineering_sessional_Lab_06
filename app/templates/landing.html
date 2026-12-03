@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}FixTrack – Smart Campus Issue & Maintenance Management{% endblock %}
+
+{% block content %}
+<div class="container my-3">
+    <!-- Hero Box (Lyft Business Themed Aesthetic) -->
+    <div class="hero-box p-4 p-md-5 mb-5 shadow-sm">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-3" style="font-size: 0.78rem; letter-spacing: 0.05em; box-shadow: 0 2px 8px rgba(80,51,230,0.12);">
+                    Campus Facility Management Platform
+                </span>
+                <h1 class="display-4 fw-extrabold text-navy mb-3" style="font-weight: 800; line-height: 1.15;">
+                    Open the door to a smarter, seamless campus.
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.15rem; max-width: 540px;">
+                    Report laboratory defects, classroom breakdowns, electrical faults, and water issues in seconds. Track resolution status in real time.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('issue.create') }}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-plus-circle me-1"></i> Report an Issue
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg px-4">
+                        Sign In to Portal
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="p-4 bg-white rounded-4 shadow-md text-start border" style="border-radius: 24px;">
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                        <span class="fw-bold text-navy"><i class="bi bi-shield-check text-success me-2"></i>Live Maintenance Hub</span>
+                        <span class="badge bg-success text-white rounded-pill">Active</span>
+                    </div>
+                    <div class="mb-3">
+                        <div class="small text-muted">Tracking Protocol</div>
+                        <div class="fw-bold">Reported &rarr; Assigned &rarr; In Progress &rarr; Resolved</div>
+                    </div>
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-primary text-white rounded-pill">FIX-2026-0042</span>
+                            <span class="badge bg-warning text-dark rounded-pill">In Progress</span>
+                        </div>
+                        <div class="fw-bold text-dark small">Lab 301 Air Conditioning & Power Socket Failure</div>
+                        <div class="text-muted small">Assigned to: Senior Electrical Team</div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small pt-2 border-top">
+                        <span><i class="bi bi-clock-history me-1"></i>24/7 Rapid Response</span>
+                        <span><i class="bi bi-star-fill text-warning me-1"></i>Verified Feedback</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Value Proposition Cards (Directly matching attached theme cards) -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border card-hover" style="border-radius: 20px;">
+                <div class="stat-icon primary mb-3">
+                    <i class="bi bi-emoji-smile"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Upgrade Experiences</h4>
+                <p class="text-muted mb-0">
+                    Students and faculty report issues effortlessly from mobile or laptop, eliminating paper logs and delays.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border card-hover" style="border-radius: 20px;">
+                <div class="stat-icon info mb-3">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Save Response Time</h4>
+                <p class="text-muted mb-0">
+                    Instant automated notifications alert maintenance personnel the moment an issue is logged or reassigned.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border card-hover" style="border-radius: 20px;">
+                <div class="stat-icon success mb-3">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Manage Resources</h4>
+                <p class="text-muted mb-0">
+                    Interactive analytics provide administrators actionable insights on frequent breakdowns and resource allocation.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demonstration Accounts Pill Banner -->
+    <div class="card p-4 border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #101132 0%, #1A1D4E 100%); border-radius: 24px; color: #FFF;">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge bg-primary text-white mb-2 px-3 py-1 rounded-pill">Ready for Evaluation</span>
+                <h3 class="text-white fw-bold mb-1">Pre-configured Demo Accounts Available</h3>
+                <p class="text-white-50 mb-0">
+                    Switch seamlessly between <strong>Admin</strong>, <strong>Maintenance Staff</strong>, and <strong>Student/Teacher</strong> roles to verify the complete operational cycle.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4">
+                    Explore Demo Portals <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
